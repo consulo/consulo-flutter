@@ -262,7 +262,7 @@ public class FlutterModuleUtils {
             if (file != null && file.equals(main) && FlutterUtils.isDartFile(file)) return;
           }
 
-          fileEditorManager.openFile(main, editors.length == 0);
+          fileEditorManager.openFileAsync(main, editors.length == 0);
         });
       }
     });

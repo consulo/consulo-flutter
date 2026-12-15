@@ -20,6 +20,7 @@ import consulo.application.ApplicationManager;
 import consulo.virtualFileSystem.LocalFileSystem;
 import consulo.execution.debug.XDebuggerUtil;
 import consulo.execution.debug.XSourcePosition;
+import consulo.navigation.NavigationRunner;
 import consulo.ui.style.StyleManager;
 import io.flutter.run.daemon.FlutterApp;
 import io.flutter.utils.JsonUtils;
@@ -107,7 +108,7 @@ public class DevToolsUtils {
             // Consulo: XDebuggerUtil.createPosition instead of XSourcePositionImpl.create
             XSourcePosition position = XDebuggerUtil.getInstance().createPosition(file, line - 1, column - 1);
             if (position != null) {
-              position.createNavigatable(app.getProject()).navigate(false);
+              NavigationRunner.navigate(app.getProject(), position.createNavigatable(app.getProject()), false);
             }
           }
         });

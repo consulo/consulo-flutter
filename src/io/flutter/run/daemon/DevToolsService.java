@@ -12,7 +12,6 @@ import jakarta.inject.Singleton;
 import jakarta.inject.Inject;
 
 import consulo.application.progress.ProgressManager;
-import consulo.ide.impl.idea.openapi.progress.impl.BackgroundableProcessIndicator;
 import consulo.project.Project;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,8 +27,6 @@ public class DevToolsService {
   @NotNull private final Project project;
 
   @Nullable private DevToolsServerTask devToolsServerTask;
-
-  @Nullable private BackgroundableProcessIndicator devToolsServerProgressIndicator;
 
   @NotNull private AtomicReference<CompletableFuture<DevToolsInstance>> devToolsFutureRef = new AtomicReference<>(null);
 
@@ -93,29 +90,27 @@ public class DevToolsService {
   private void startServer(boolean forceRestart) {
     if (forceRestart) {
       // If this is a force-restart request and the previous DevTools server is still running, cancel it before starting another.
-      if (devToolsServerProgressIndicator != null && devToolsServerProgressIndicator.isRunning()) {
-        devToolsServerProgressIndicator.cancel();
+      if (devToolsServerTask != null && devToolsServerTask.isRunning()) {
+        devToolsServerTask.cancel();
       }
     }
     else {
       // If this is not a force-restart request, do not start a new DevTools server if one is already running, or if we have a
       // DevTools instance.
-      if (devToolsServerProgressIndicator != null) {
-        if (devToolsServerProgressIndicator.isRunning() || devToolsInstanceExists()) {
+      if (devToolsServerTask != null) {
+        if (devToolsServerTask.isRunning() || devToolsInstanceExists()) {
           return;
         }
         else {
-          devToolsServerProgressIndicator.cancel();
+          devToolsServerTask.cancel();
         }
       }
     }
 
     // Start the DevTools server.
     devToolsServerTask = new DevToolsServerTask(project, "Starting DevTools", devToolsFutureRef);
-    devToolsServerProgressIndicator = new BackgroundableProcessIndicator(devToolsServerTask); // Consulo: the project comes from the task
-    ProgressManager.getInstance()
-      .runProcessWithProgressAsynchronously(
-        devToolsServerTask, devToolsServerProgressIndicator);
+    // Consulo: the task keeps its own indicator, BackgroundableProcessIndicator is internal
+    ProgressManager.getInstance().run(devToolsServerTask);
   }
 
   private boolean devToolsInstanceExists() {

@@ -57,6 +57,23 @@ class DevToolsServerTask extends Task.Backgroundable {
   private @Nullable DaemonApi daemonApi;
   private @Nullable ProcessHandler process;
 
+  // Consulo: the indicator the task runs under, for DevToolsService to ask and cancel
+  private volatile @Nullable ProgressIndicator indicator;
+  private volatile boolean finished;
+  private volatile boolean cancelRequested;
+
+  boolean isRunning() {
+    return !finished;
+  }
+
+  void cancel() {
+    cancelRequested = true;
+    final ProgressIndicator current = indicator;
+    if (current != null) {
+      current.cancel();
+    }
+  }
+
   public DevToolsServerTask(@NotNull Project project,
                             @NotNull String title,
                             @NotNull AtomicReference<CompletableFuture<DevToolsInstance>> devToolsFutureRef) {
@@ -67,6 +84,10 @@ class DevToolsServerTask extends Task.Backgroundable {
 
   @Override
   public void run(@NotNull ProgressIndicator progressIndicator) {
+    indicator = progressIndicator;
+    if (cancelRequested) {
+      progressIndicator.cancel();
+    }
     try {
       progressIndicator.setFraction(30);
       progressIndicator.setText2("Init");
@@ -96,6 +117,9 @@ class DevToolsServerTask extends Task.Backgroundable {
     }
     catch (java.util.concurrent.ExecutionException | InterruptedException e) {
       cancelWithError(e);
+    }
+    finally {
+      finished = true;
     }
   }
 
