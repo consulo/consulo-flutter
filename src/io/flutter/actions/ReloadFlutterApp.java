@@ -8,7 +8,6 @@ package io.flutter.actions;
 import consulo.ui.ex.action.ActionManager;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.project.Project;
-import consulo.application.util.function.Computable;
 import io.flutter.icons.FlutterIcons;
 import io.flutter.FlutterBundle;
 import io.flutter.FlutterConstants;
@@ -17,13 +16,14 @@ import io.flutter.run.daemon.FlutterApp;
 import org.jetbrains.annotations.NotNull;
 
 import java.awt.event.InputEvent;
+import java.util.function.Supplier;
 
 public class ReloadFlutterApp extends FlutterAppAction {
   public static final String ID = "Flutter.ReloadFlutterApp"; //NON-NLS
   public static final String TEXT = FlutterBundle.message("app.reload.action.text");
   public static final String DESCRIPTION = FlutterBundle.message("app.reload.action.description");
 
-  public ReloadFlutterApp(@NotNull FlutterApp app, @NotNull Computable<Boolean> isApplicable) {
+  public ReloadFlutterApp(@NotNull FlutterApp app, @NotNull Supplier<Boolean> isApplicable) {
     super(app, TEXT, DESCRIPTION, FlutterIcons.HotReload, isApplicable, ID);
     // Shortcut is associated with toolbar action.
     var actionManager = ActionManager.getInstance();

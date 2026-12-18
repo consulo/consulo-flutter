@@ -8,7 +8,6 @@ package io.flutter.actions;
 import consulo.ui.ex.action.ActionManager;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.project.Project;
-import consulo.application.util.function.Computable;
 import io.flutter.icons.FlutterIcons;
 import io.flutter.FlutterBundle;
 import io.flutter.FlutterConstants;
@@ -16,12 +15,14 @@ import io.flutter.run.FlutterReloadManager;
 import io.flutter.run.daemon.FlutterApp;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.Supplier;
+
 public class RestartFlutterApp extends FlutterAppAction {
   public static final String ID = "Flutter.RestartFlutterApp"; //NON-NLS
   public static final String TEXT = FlutterBundle.message("app.restart.action.text");
   public static final String DESCRIPTION = FlutterBundle.message("app.restart.action.description");
 
-  public RestartFlutterApp(@NotNull FlutterApp app, @NotNull Computable<Boolean> isApplicable) {
+  public RestartFlutterApp(@NotNull FlutterApp app, @NotNull Supplier<Boolean> isApplicable) {
     super(app, TEXT, DESCRIPTION, FlutterIcons.HotRestart, isApplicable, ID);
     // Shortcut is associated with toolbar action.
     ActionManager actionManager = ActionManager.getInstance();

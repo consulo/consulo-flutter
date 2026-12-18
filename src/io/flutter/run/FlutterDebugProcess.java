@@ -15,7 +15,6 @@ import consulo.ui.ex.action.DefaultActionGroup;
 import consulo.application.ApplicationManager;
 import consulo.logging.Logger;
 import consulo.component.ProcessCanceledException;
-import consulo.application.util.function.Computable;
 import consulo.ui.ex.content.Content;
 import consulo.execution.debug.XDebugSession;
 import consulo.execution.debug.XDebuggerBundle;
@@ -37,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
  * A debug process that handles hot reloads for Flutter.
@@ -99,9 +99,9 @@ public class FlutterDebugProcess extends DartVmServiceDebugProcess {
     }
 
     // Add actions common to the run and debug windows.
-    final Computable<Boolean> isSessionActive = () -> app.isStarted() && getVmConnected() && !getSession().isStopped();
-    final Computable<Boolean> canReload = () -> app.getLaunchMode().supportsReload() && isSessionActive.compute() && !app.isReloading();
-    final Computable<Boolean> debugUrlAvailable = () -> isSessionActive.compute() && app.getConnector().getBrowserUrl() != null;
+    final Supplier<Boolean> isSessionActive = () -> app.isStarted() && getVmConnected() && !getSession().isStopped();
+    final Supplier<Boolean> canReload = () -> app.getLaunchMode().supportsReload() && isSessionActive.get() && !app.isReloading();
+    final Supplier<Boolean> debugUrlAvailable = () -> isSessionActive.get() && app.getConnector().getBrowserUrl() != null;
 
     if (app.getMode() == RunMode.DEBUG) {
       topToolbar.addSeparator();

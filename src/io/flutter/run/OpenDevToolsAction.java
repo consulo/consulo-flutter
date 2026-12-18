@@ -15,7 +15,6 @@ import consulo.ui.ex.action.AnActionEvent;
 import consulo.logging.Logger;
 import consulo.ui.ex.action.DumbAwareAction;
 import consulo.project.Project;
-import consulo.application.util.function.Computable;
 import io.flutter.icons.FlutterIcons;
 import io.flutter.FlutterUtils;
 import io.flutter.ObservatoryConnector;
@@ -31,13 +30,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 @ActionImpl(id = "flutter.devtools.open")
 public class OpenDevToolsAction extends DumbAwareAction implements AnActionWithSyncUpdate {
   private static final @NotNull Logger LOG = PluginLogger.createLogger(OpenDevToolsAction.class);
   private static final String title = "Open Flutter DevTools in Browser";
   private @Nullable ObservatoryConnector myConnector;
-  private final Computable<Boolean> myIsApplicable;
+  private final Supplier<Boolean> myIsApplicable;
 
   public OpenDevToolsAction() {
     // Consulo: text, description and icon of upstream plugin.xml <action>
@@ -47,11 +47,11 @@ public class OpenDevToolsAction extends DumbAwareAction implements AnActionWithS
     myIsApplicable = null;
   }
 
-  public OpenDevToolsAction(@NotNull final FlutterApp app, @NotNull final Computable<Boolean> isApplicable) {
+  public OpenDevToolsAction(@NotNull final FlutterApp app, @NotNull final Supplier<Boolean> isApplicable) {
     this(app.getConnector(), isApplicable);
   }
 
-  public OpenDevToolsAction(@NotNull final ObservatoryConnector connector, @NotNull final Computable<Boolean> isApplicable) {
+  public OpenDevToolsAction(@NotNull final ObservatoryConnector connector, @NotNull final Supplier<Boolean> isApplicable) {
     super(title, title, FlutterIcons.Dart_16);
 
     myConnector = connector;
@@ -64,7 +64,7 @@ public class OpenDevToolsAction extends DumbAwareAction implements AnActionWithS
       e.getPresentation().setEnabled(true);
     }
     else {
-      e.getPresentation().setEnabled(myIsApplicable.compute());
+      e.getPresentation().setEnabled(myIsApplicable.get());
     }
   }
 

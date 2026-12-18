@@ -50,3 +50,4 @@ lib/kotlin*
 gradle-app.setting
 target/
 sandbox/
+.consulo/

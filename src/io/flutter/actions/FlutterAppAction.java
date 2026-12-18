@@ -9,15 +9,16 @@ import consulo.ui.ex.action.AnActionWithSyncUpdate;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.action.DumbAwareAction;
 import consulo.project.Project;
-import consulo.application.util.function.Computable;
 import io.flutter.run.daemon.FlutterApp;
 import org.jetbrains.annotations.NotNull;
 
 import consulo.ui.image.Image;
 
+import java.util.function.Supplier;
+
 abstract public class FlutterAppAction extends DumbAwareAction implements AnActionWithSyncUpdate {
   @NotNull private final FlutterApp myApp;
-  @NotNull private final Computable<Boolean> myIsApplicable;
+  @NotNull private final Supplier<Boolean> myIsApplicable;
   @NotNull private final String myActionId;
 
   // The current action event.
@@ -27,7 +28,7 @@ abstract public class FlutterAppAction extends DumbAwareAction implements AnActi
     public void stateChanged(FlutterApp.State newState) {
       // Access the action presentation through the most recently cached action event.
       if (myEvent != null) {
-        myEvent.getPresentation().setEnabled(myApp.isStarted() && Boolean.TRUE.equals(myIsApplicable.compute()));
+        myEvent.getPresentation().setEnabled(myApp.isStarted() && Boolean.TRUE.equals(myIsApplicable.get()));
       }
     }
   };
@@ -37,7 +38,7 @@ abstract public class FlutterAppAction extends DumbAwareAction implements AnActi
                           @NotNull String text,
                           @NotNull String description,
                           @NotNull Image icon,
-                          @NotNull Computable<Boolean> isApplicable,
+                          @NotNull Supplier<Boolean> isApplicable,
                           @NotNull String actionId) {
     super(text, description, icon);
 
@@ -68,7 +69,7 @@ abstract public class FlutterAppAction extends DumbAwareAction implements AnActi
   public void update(@NotNull final AnActionEvent e) {
     updateActionRegistration(myApp.isConnected());
 
-    final boolean isConnected = Boolean.TRUE.equals(myIsApplicable.compute());
+    final boolean isConnected = Boolean.TRUE.equals(myIsApplicable.get());
     final boolean supportsReload = myApp.getMode().supportsReload();
     e.getPresentation().setEnabled(myApp.isStarted() && isConnected && supportsReload);
 

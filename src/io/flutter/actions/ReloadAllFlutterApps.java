@@ -8,7 +8,6 @@ package io.flutter.actions;
 import consulo.ui.ex.action.ActionManager;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.project.Project;
-import consulo.application.util.function.Computable;
 import io.flutter.icons.FlutterIcons;
 import io.flutter.FlutterBundle;
 import io.flutter.FlutterConstants;
@@ -17,6 +16,7 @@ import io.flutter.run.daemon.FlutterApp;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
+import java.util.function.Supplier;
 
 /**
  * Action that reloads all running Flutter apps.
@@ -26,7 +26,7 @@ public class ReloadAllFlutterApps extends FlutterAppAction {
   public static final String TEXT = FlutterBundle.message("app.reload.all.action.text");
   public static final String DESCRIPTION = FlutterBundle.message("app.reload.all.action.description");
 
-  public ReloadAllFlutterApps(@NotNull FlutterApp app, @NotNull Computable<Boolean> isApplicable) {
+  public ReloadAllFlutterApps(@NotNull FlutterApp app, @NotNull Supplier<Boolean> isApplicable) {
     super(app, TEXT, DESCRIPTION, FlutterIcons.HotReload, isApplicable, ID);
     // Shortcut is associated with toolbar action.
     copyShortcutFrom(

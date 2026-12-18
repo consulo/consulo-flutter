@@ -14,12 +14,13 @@ import consulo.project.Project;
 import consulo.module.content.ModuleRootManager;
 import consulo.content.library.LibraryTable;
 import consulo.content.library.LibraryTablesRegistrar;
-import consulo.application.util.function.Computable;
-import consulo.util.lang.function.Condition;
-import consulo.application.util.function.ThrowableComputable;
+import consulo.util.lang.function.ThrowableSupplier;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class OpenApiUtils {
 
@@ -50,7 +51,7 @@ public class OpenApiUtils {
     application.runReadAction(runnable);
   }
 
-  public static <T> @Nullable T safeRunReadAction(@NotNull Computable<T> computable) {
+  public static <T> @org.jspecify.annotations.Nullable T safeRunReadAction(@NotNull Supplier<T> computable) {
     Application application = ApplicationManager.getApplication();
     if (application == null) return null;
     return application.runReadAction(computable);
@@ -69,12 +70,12 @@ public class OpenApiUtils {
     application.invokeLater(runnable, state);
   }
 
-  public static void safeInvokeLater(@NotNull Runnable runnable, @NotNull ModalityState state, @NotNull Condition<?> disposed) {
+  public static void safeInvokeLater(@NotNull Runnable runnable, @NotNull ModalityState state, @NotNull Predicate<?> disposed) {
     Application application = ApplicationManager.getApplication();
     if (application == null) return;
     // Consulo: invokeLater takes a BooleanSupplier for expiration
-    @SuppressWarnings("unchecked") final Condition<Object> condition = (Condition<Object>)disposed;
-    application.invokeLater(runnable, state, () -> condition.value(null));
+    @SuppressWarnings("unchecked") final Predicate<Object> condition = (Predicate<Object>)disposed;
+    application.invokeLater(runnable, state, () -> condition.test(null));
   }
 
 
@@ -84,7 +85,7 @@ public class OpenApiUtils {
     application.invokeAndWait(runnable);
   }
 
-  public static <T, E extends Throwable> @Nullable T safeRunWriteAction(@NotNull ThrowableComputable<T, E> computation) throws E {
+  public static <T, E extends Throwable> @org.jspecify.annotations.Nullable T safeRunWriteAction(@NotNull ThrowableSupplier<T, E> computation) throws E {
     Application application = ApplicationManager.getApplication();
     if (application == null) return null;
     return application.runWriteAction(computation);

@@ -30,7 +30,6 @@ import consulo.logging.Logger;
 import consulo.document.FileDocumentManager;
 import consulo.project.Project;
 import consulo.ui.ex.awt.Messages;
-import consulo.application.util.function.Computable;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
@@ -61,6 +60,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * Launches a flutter app, showing it in the console.
@@ -269,7 +269,7 @@ public class LaunchState extends CommandLineState {
     // Add observatory actions.
     // These actions are effectively added only to the Run tool window.
     // For Debug see FlutterDebugProcess.registerAdditionalActions()
-    final Computable<Boolean> observatoryAvailable = () -> !app.getProcessHandler().isProcessTerminated() &&
+    final Supplier<Boolean> observatoryAvailable = () -> !app.getProcessHandler().isProcessTerminated() &&
                                                            app.getConnector().getBrowserUrl() != null;
     final List<AnAction> actions = new ArrayList<>(Arrays.asList(
       super.createActions(console, app.getProcessHandler(), getEnvironment().getExecutor())));
@@ -277,11 +277,11 @@ public class LaunchState extends CommandLineState {
     actions.add(new OpenDevToolsAction(app, observatoryAvailable));
 
     if (app.getMode() == RunMode.RUN && app.getLaunchMode().supportsReload()) {
-      final Computable<Boolean> isSessionActive = () -> app.isStarted() &&
+      final Supplier<Boolean> isSessionActive = () -> app.isStarted() &&
                                                         app.getFlutterDebugProcess() != null &&
                                                         app.getFlutterDebugProcess().getVmConnected() &&
                                                         !app.getProcessHandler().isProcessTerminated();
-      final Computable<Boolean> canReload = () -> isSessionActive.compute() && !app.isReloading();
+      final Supplier<Boolean> canReload = () -> isSessionActive.get() && !app.isReloading();
       actions.add(new ReloadFlutterApp(app, canReload));
       actions.add(new RestartFlutterApp(app, canReload));
     }
