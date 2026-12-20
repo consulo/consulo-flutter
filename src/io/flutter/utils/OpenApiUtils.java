@@ -14,7 +14,7 @@ import consulo.project.Project;
 import consulo.module.content.ModuleRootManager;
 import consulo.content.library.LibraryTable;
 import consulo.content.library.LibraryTablesRegistrar;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -85,7 +85,7 @@ public class OpenApiUtils {
     application.invokeAndWait(runnable);
   }
 
-  public static <T, E extends Throwable> @org.jspecify.annotations.Nullable T safeRunWriteAction(@NotNull ThrowableSupplier<T, E> computation) throws E {
+  public static <T, E extends Throwable> @org.jspecify.annotations.Nullable T safeRunWriteAction(@NotNull ThrowingSupplier<T, E> computation) throws E {
     Application application = ApplicationManager.getApplication();
     if (application == null) return null;
     return application.runWriteAction(computation);
