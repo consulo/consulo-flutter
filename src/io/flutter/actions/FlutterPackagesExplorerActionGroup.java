@@ -27,7 +27,7 @@ import org.jetbrains.annotations.NotNull;
   @ActionRef(type = FlutterToolsGroup.class),
   @ActionRef(type = AnSeparator.class)
 }, parents = @ActionParentRef(value = @ActionRef(id = IdeActions.GROUP_PROJECT_VIEW_POPUP), anchor = ActionRefAnchor.BEFORE,
-  relatedToAction = @ActionRef(id = IdeActions.ADD_TO_FAVORITES)))
+  relatedToAction = @ActionRef(id = "popup@ExpandableBookmarkContextMenu")))
 public class FlutterPackagesExplorerActionGroup extends DefaultActionGroup implements AnActionWithSyncUpdate {
 
   private static boolean isFlutterPubspec(@NotNull AnActionEvent e) {
